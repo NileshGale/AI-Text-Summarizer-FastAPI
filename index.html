@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Summarizer</title>
+    <style>
+        /* ---------------------------------------------------
+        Palette
+        #b8c0ff  periwinkle
+        #faedcd  cream
+        #bde0fe  sky blue
+        #ffc8dd  pink
+        #90e0ef  cyan
+        #e7c6ff  lavender
+        --------------------------------------------------- */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            color: #2f2b3a;
+            background: linear-gradient(135deg, #bde0fe 0%, #faedcd 35%, #ffc8dd 65%, #e7c6ff 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Soft floating color blobs behind the glass card, drives the glassmorphism effect */
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.65;
+            z-index: 0;
+            animation: drift 18s ease-in-out infinite;
+        }
+
+        .blob-1 {
+            width: 380px;
+            height: 380px;
+            top: -120px;
+            left: -100px;
+            background: #b8c0ff;
+            animation-delay: 0s;
+        }
+
+        .blob-2 {
+            width: 320px;
+            height: 320px;
+            top: 60%;
+            right: -120px;
+            background: #90e0ef;
+            animation-delay: 3s;
+        }
+
+        .blob-3 {
+            width: 300px;
+            height: 300px;
+            bottom: -140px;
+            left: 15%;
+            background: #ffc8dd;
+            animation-delay: 6s;
+        }
+
+        .blob-4 {
+            width: 260px;
+            height: 260px;
+            top: 15%;
+            right: 10%;
+            background: #e7c6ff;
+            animation-delay: 9s;
+        }
+
+        @keyframes drift {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.08); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 560px;
+            margin: 60px auto;
+            padding: 36px 32px;
+            background: rgba(255, 255, 255, 0.28);
+            backdrop-filter: blur(22px) saturate(160%);
+            -webkit-backdrop-filter: blur(22px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 28px;
+            box-shadow:
+                0 8px 32px rgba(90, 80, 140, 0.18),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+
+        h1 {
+            text-align: center;
+            margin: 0 0 4px;
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #7b6fd9, #f06fa0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        h3 {
+            text-align: center;
+            margin: 0 0 18px;
+            font-weight: 500;
+            color: #5a5470;
+            font-size: 0.95rem;
+            letter-spacing: 0.3px;
+        }
+
+        .subtitle {
+            text-align: center;
+            margin: 0 0 28px;
+            color: #6b6480;
+            font-size: 0.92rem;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        textarea {
+            height: 150px;
+            padding: 14px 16px;
+            min-height: 150px;
+            max-height: 380px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 16px;
+            font-size: 15px;
+            font-family: inherit;
+            color: #2f2b3a;
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            resize: vertical;
+            transition: box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+        }
+
+        textarea::placeholder {
+            color: #8b84a0;
+        }
+
+        textarea:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.5);
+            border-color: #b8c0ff;
+            box-shadow: 0 0 0 4px rgba(184, 192, 255, 0.35);
+        }
+
+        button {
+            background: linear-gradient(90deg, #b8c0ff, #90e0ef);
+            color: #2f2b3a;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            padding: 13px 18px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 6px 18px rgba(144, 224, 239, 0.4);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s ease;
+        }
+
+        button:hover {
+            background: linear-gradient(90deg, #90e0ef, #ffc8dd);
+            box-shadow: 0 8px 22px rgba(255, 200, 221, 0.5);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        #summary-output {
+            margin-top: 28px;
+            background: rgba(250, 237, 205, 0.4);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            padding: 20px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        #summary-heading {
+            margin: 0 0 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #5a5470;
+        }
+
+        #summary-text {
+            margin: 0;
+            color: #55506a;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 620px) {
+            .container {
+                margin: 30px 16px;
+                padding: 28px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+
+    <div class="container">
+        <h1>Text Summary</h1>
+        <h3>Using HuggingFace Transformers</h3>
+        <p class="subtitle">Write or paste your content below for quick summarization.</p>
+
+        <form action="" id="summarization-form">
+            <textarea name="" id="dialogue-input" placeholder="Enter your content here..." required></textarea>
+            <button type="submit"><span>Summarize</span></button>
+        </form>
+
+        <div id="summary-output">
+            <h3 id="summary-heading">Content summary</h3>
+            <p id="summary-text">Your condensed summary will appear here.</p>
+        </div>
+
+    </div>
+
+    <script>
+        document.getElementById("summarization-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+        
+            const dialogueInput = document.getElementById("dialogue-input");
+            const summaryText = document.getElementById("summary-text");
+            const submitButton = e.target.querySelector("button");
+        
+            const dialogue = dialogueInput.value.trim();
+            if (!dialogue) return;
+        
+            summaryText.innerText = "Processing...";
+            submitButton.disabled = true;
+        
+            try {
+                const response = await fetch("/summarize/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ dialogue }),
+                });
+        
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+        
+                const data = await response.json();
+                summaryText.innerText = data.summary || "No summary returned.";
+            } catch (err) {
+                
+                summaryText.innerText = `Error: ${err.message}`;
+            } finally {
+                
+                submitButton.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

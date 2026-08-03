@@ -1,0 +1,41 @@
+# Python Bytecode & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Jupyter Notebook Checkpoints & Virtual Documents
+.ipynb_checkpoints/
+.virtual_documents/
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+
+# Model Checkpoints & Large Model Binaries
+results/
+saved_summary_model/*.bin
+saved_summary_model/*.safetensors
+saved_summary_model/*.h5
+saved_summary_model/*.pth
+saved_summary_model/*.pt
+# (Uncomment below if you don't want to track saved_summary_model folder on git at all)
+# saved_summary_model/
+
+# Large Dataset CSV Files (Optional - uncomment if datasets are hosted externally)
+# samsum-train.csv
+# samsum-validation.csv
+# samsum-test.csv
+# samsum_dataset/
+
+# IDE & Editor Settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS System Files
+.DS_Store
+Thumbs.db
